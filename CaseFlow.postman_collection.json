@@ -1,0 +1,130 @@
+{
+  "info": {
+    "name": "CaseFlow API",
+    "description": "Postman examples for CaseFlow Smart Service Workflow Management System.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "request_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Create Request",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"requestTitle\": \"Network Issue\",\n  \"description\": \"Internet not working in Lab 2\",\n  \"category\": \"IT Support\",\n  \"priority\": \"High\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/requests",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "requests"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Get All Requests",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/requests",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "requests"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Get Request By ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/requests/{{request_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "requests",
+            "{{request_id}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Update Request",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"In Progress\",\n  \"assignedTo\": \"John Technician\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/requests/{{request_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "requests",
+            "{{request_id}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Delete Request",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/requests/{{request_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "requests",
+            "{{request_id}}"
+          ]
+        }
+      }
+    }
+  ]
+}

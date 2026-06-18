@@ -1,6 +1,6 @@
-# CaseFlow - Smart Service Workflow Management System
+# WorkDesk - Smart Service Workflow Management System
 
-CaseFlow is a MERN application for creating, viewing, assigning, updating, deleting, and tracking service requests through the lifecycle `Pending -> In Progress -> Resolved`.
+WorkDesk is a MERN application for creating, viewing, assigning, updating, deleting, and tracking service requests through the lifecycle `Pending -> In Progress -> Resolved`.
 
 ## Project Structure
 
@@ -34,8 +34,8 @@ Frontend/
   package.json
   package-lock.json
 
-CaseFlow.postman_collection.json
-CaseFlow-Documentation.md
+WorkDesk.postman_collection.json
+WorkDesk-Documentation.md
 ```
 
 ## Installation Guide
@@ -337,7 +337,7 @@ Configuration:
 
 ### `Frontend/public/favicon.svg`
 
-Purpose: Browser tab icon for CaseFlow.
+Purpose: Browser tab icon for WorkDesk.
 
 ### `Frontend/src/index.js`
 
@@ -348,7 +348,7 @@ Imports:
 - `React`: Enables React strict mode.
 - `createRoot`: Mounts React into the page.
 - Bootstrap CSS and JS: Provides styles and navbar behavior.
-- `app.css`: Custom CaseFlow styles.
+- `app.css`: Custom WorkDesk styles.
 - `App`: Main route component.
 
 Functionality:
@@ -413,7 +413,7 @@ Import:
 
 Component:
 
-- `HeaderComponent`: Shows CaseFlow brand and links for Home, Create Request, and All Requests.
+- `HeaderComponent`: Shows WorkDesk brand and links for Home, Create Request, and All Requests.
 
 ### `Frontend/src/components/FooterComponent.js`
 
@@ -501,7 +501,7 @@ Purpose: Custom UI styling on top of Bootstrap.
 
 Styles include:
 
-- CaseFlow theme colors.
+- WorkDesk theme colors.
 - Dashboard spacing.
 - Workflow panel.
 - Cards, forms, buttons, detail grids, empty states, and responsive table behavior.
@@ -560,7 +560,7 @@ sequenceDiagram
 
 ## Postman Collection
 
-Import `CaseFlow.postman_collection.json` into Postman. The collection includes:
+Import `WorkDesk.postman_collection.json` into Postman. The collection includes:
 
 - Create Request
 - Get All Requests

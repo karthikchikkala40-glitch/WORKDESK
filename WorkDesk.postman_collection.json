@@ -1,7 +1,7 @@
 {
   "info": {
-    "name": "CaseFlow API",
-    "description": "Postman examples for CaseFlow Smart Service Workflow Management System.",
+    "name": "WorkDesk API",
+    "description": "Postman examples for WorkDesk Smart Service Workflow Management System.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [

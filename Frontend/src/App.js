@@ -5,6 +5,9 @@ import RequestListComponent from "./components/RequestListComponent";
 import CreateRequestComponent from "./components/CreateRequestComponent";
 import ViewRequestComponent from "./components/ViewRequestComponent";
 import UpdateRequestComponent from "./components/UpdateRequestComponent";
+import LoginComponent from "./components/LoginComponent";
+import RegisterComponent from "./components/RegisterComponent";
+import ProtectedRoute from "./components/ProtectedRoute";
 
 const HomePage = () => (
   <section className="home-dashboard">
@@ -73,10 +76,34 @@ function App() {
         <main className="container py-4 flex-grow-1">
           <Routes>
             <Route path="/" element={<HomePage />} />
-            <Route path="/requests" element={<RequestListComponent />} />
+            <Route path="/login" element={<LoginComponent />} />
+            <Route path="/register" element={<RegisterComponent />} />
+            <Route
+              path="/requests"
+              element={
+                <ProtectedRoute>
+                  <RequestListComponent title="Requests" eyebrow="Service Queue" />
+                </ProtectedRoute>
+              }
+            />
             <Route path="/create-request" element={<CreateRequestComponent />} />
             <Route path="/view-request/:id" element={<ViewRequestComponent />} />
-            <Route path="/update-request/:id" element={<UpdateRequestComponent />} />
+            <Route
+              path="/update-request/:id"
+              element={
+                <ProtectedRoute allowedRoles={["employee", "admin"]}>
+                  <UpdateRequestComponent />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin"
+              element={
+                <ProtectedRoute allowedRoles={["admin"]}>
+                  <RequestListComponent title="All Requests" eyebrow="Admin Queue" />
+                </ProtectedRoute>
+              }
+            />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </main>

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import AuthService from "../services/AuthService";
 import RequestService from "../services/RequestService";
 
 const pageSize = 5;
@@ -16,9 +17,24 @@ const priorityBadgeClass = {
   High: "text-bg-danger",
 };
 
-const RequestListComponent = () => {
+const getUserDisplayName = (user, fallback = "Unassigned") => {
+  if (!user) {
+    return fallback;
+  }
+
+  if (typeof user === "string") {
+    return user;
+  }
+
+  return user.name || user.email || user._id || fallback;
+};
+
+const RequestListComponent = ({ title = "All Requests", eyebrow = "Operations Queue" }) => {
   const location = useLocation();
   const navigate = useNavigate();
+  const currentUser = AuthService.getCurrentUser();
+  const isStaff = Boolean(currentUser);
+  const isAdmin = currentUser?.role === "admin";
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -55,11 +71,14 @@ const RequestListComponent = () => {
     const normalizedSearch = searchTerm.trim().toLowerCase();
 
     return requests.filter((request) => {
+      const assignedToName = getUserDisplayName(request.assignedTo).toLowerCase();
+      const raisedByName = getUserDisplayName(request.raisedBy, "").toLowerCase();
       const matchesSearch =
         !normalizedSearch ||
         request.requestTitle.toLowerCase().includes(normalizedSearch) ||
         request.category.toLowerCase().includes(normalizedSearch) ||
-        request.assignedTo.toLowerCase().includes(normalizedSearch);
+        assignedToName.includes(normalizedSearch) ||
+        raisedByName.includes(normalizedSearch);
 
       const matchesStatus = !statusFilter || request.status === statusFilter;
       const matchesPriority = !priorityFilter || request.priority === priorityFilter;
@@ -104,8 +123,8 @@ const RequestListComponent = () => {
     <section>
       <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
         <div>
-          <p className="text-uppercase text-teal fw-semibold small mb-1">Operations Queue</p>
-          <h1 className="h3 mb-0">All Requests</h1>
+          <p className="text-uppercase text-teal fw-semibold small mb-1">{eyebrow}</p>
+          <h1 className="h3 mb-0">{title}</h1>
         </div>
         <Link className="btn btn-primary" to="/create-request">
           Create Request
@@ -201,6 +220,7 @@ const RequestListComponent = () => {
                   <thead className="table-light">
                     <tr>
                       <th>Request Title</th>
+                      {isStaff && <th>Raised By</th>}
                       <th>Category</th>
                       <th>Priority</th>
                       <th>Status</th>
@@ -212,6 +232,7 @@ const RequestListComponent = () => {
                     {visibleRequests.map((request) => (
                       <tr key={request._id}>
                         <td className="fw-semibold">{request.requestTitle}</td>
+                        {isStaff && <td>{getUserDisplayName(request.raisedBy, "Public User")}</td>}
                         <td>{request.category}</td>
                         <td>
                           <span className={`badge ${priorityBadgeClass[request.priority] || "text-bg-secondary"}`}>
@@ -223,18 +244,28 @@ const RequestListComponent = () => {
                             {request.status}
                           </span>
                         </td>
-                        <td>{request.assignedTo}</td>
+                        <td>{getUserDisplayName(request.assignedTo)}</td>
                         <td>
                           <div className="d-flex justify-content-end gap-2">
                             <Link className="btn btn-sm btn-outline-primary" to={`/view-request/${request._id}`}>
                               View
                             </Link>
-                            <Link className="btn btn-sm btn-outline-secondary" to={`/update-request/${request._id}`}>
-                              Edit
-                            </Link>
-                            <button className="btn btn-sm btn-outline-danger" type="button" onClick={() => handleDelete(request._id)}>
-                              Delete
-                            </button>
+                            {isStaff && (
+                              <Link className="btn btn-sm btn-outline-secondary" to={`/update-request/${request._id}`}>
+                                Edit
+                              </Link>
+                            )}
+                            {isAdmin && (
+                              <>
+                                <button
+                                  className="btn btn-sm btn-outline-danger"
+                                  type="button"
+                                  onClick={() => handleDelete(request._id)}
+                                >
+                                  Delete
+                                </button>
+                              </>
+                            )}
                           </div>
                         </td>
                       </tr>

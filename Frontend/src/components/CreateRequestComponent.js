@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import AuthService from "../services/AuthService";
 import RequestService from "../services/RequestService";
 
 const initialFormState = {
@@ -11,6 +12,7 @@ const initialFormState = {
 
 const CreateRequestComponent = () => {
   const navigate = useNavigate();
+  const isLoggedIn = Boolean(AuthService.getToken());
   const [formData, setFormData] = useState(initialFormState);
   const [errors, setErrors] = useState({});
   const [apiError, setApiError] = useState("");
@@ -57,13 +59,13 @@ const CreateRequestComponent = () => {
 
     try {
       setSaving(true);
-      await RequestService.createRequest({
+      const response = await RequestService.createRequest({
         requestTitle: formData.requestTitle.trim(),
         description: formData.description.trim(),
         category: formData.category.trim(),
         priority: formData.priority,
       });
-      navigate("/requests", {
+      navigate(`/view-request/${response.data._id}`, {
         state: { success: "Service request created successfully." },
       });
     } catch (error) {
@@ -156,7 +158,7 @@ const CreateRequestComponent = () => {
             </div>
 
             <div className="d-flex justify-content-end gap-2 mt-4">
-              <button className="btn btn-outline-secondary" type="button" onClick={() => navigate("/requests")}>
+              <button className="btn btn-outline-secondary" type="button" onClick={() => navigate(isLoggedIn ? "/requests" : "/")}>
                 Cancel
               </button>
               <button className="btn btn-primary" type="submit" disabled={saving}>

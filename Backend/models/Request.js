@@ -34,10 +34,15 @@ const requestSchema = new mongoose.Schema({
     },
     default: "Pending",
   },
+  raisedBy: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User",
+    default: null,
+  },
   assignedTo: {
-    type: String,
-    default: "Unassigned",
-    trim: true,
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User",
+    default: null,
   },
   createdAt: {
     type: Date,

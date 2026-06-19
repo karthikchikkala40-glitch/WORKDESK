@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
 const Request = require("../models/Request");
+const User = require("../models/User");
 
 const statusOrder = ["Pending", "In Progress", "Resolved"];
 
@@ -38,7 +39,13 @@ const createRequest = asyncHandler(async (req, res) => {
     description,
     category,
     priority,
+    raisedBy: req.user?.id || null,
   });
+
+  await serviceRequest.populate([
+    { path: "raisedBy", select: "name email role" },
+    { path: "assignedTo", select: "name email role" },
+  ]);
 
   res.status(201).json({
     success: true,
@@ -48,7 +55,10 @@ const createRequest = asyncHandler(async (req, res) => {
 });
 
 const getAllRequests = asyncHandler(async (req, res) => {
-  const serviceRequests = await Request.find().sort({ createdAt: -1 });
+  const serviceRequests = await Request.find()
+    .populate("raisedBy", "name email role")
+    .populate("assignedTo", "name email role")
+    .sort({ createdAt: -1 });
 
   res.status(200).json({
     success: true,
@@ -66,6 +76,11 @@ const getRequestById = asyncHandler(async (req, res) => {
     throw createHttpError(404, "Service request not found.");
   }
 
+  await serviceRequest.populate([
+    { path: "raisedBy", select: "name email role" },
+    { path: "assignedTo", select: "name email role" },
+  ]);
+
   res.status(200).json({
     success: true,
     data: serviceRequest,
@@ -75,7 +90,7 @@ const getRequestById = asyncHandler(async (req, res) => {
 const updateRequest = asyncHandler(async (req, res) => {
   ensureValidObjectId(req.params.id);
 
-  const { status, assignedTo } = req.body;
+  const { status, assignedTo, forceStatus } = req.body;
 
   const serviceRequest = await Request.findById(req.params.id);
 
@@ -83,7 +98,44 @@ const updateRequest = asyncHandler(async (req, res) => {
     throw createHttpError(404, "Service request not found.");
   }
 
-  if (status && !isValidStatusTransition(serviceRequest.status, status)) {
+  if (req.user.role !== "admin") {
+    const ownerId = serviceRequest.raisedBy ? serviceRequest.raisedBy.toString() : null;
+
+    if (status && !isValidStatusTransition(serviceRequest.status, status)) {
+      throw createHttpError(
+        400,
+        `Invalid status transition. Move requests in order: ${statusOrder.join(" -> ")}.`
+      );
+    }
+
+    if (status) {
+      serviceRequest.status = status;
+    }
+
+    if (ownerId === req.user.id && serviceRequest.status === "Pending") {
+      const employeeEditableFields = ["requestTitle", "description", "category", "priority"];
+
+      employeeEditableFields.forEach((field) => {
+        if (Object.prototype.hasOwnProperty.call(req.body, field)) {
+          serviceRequest[field] = req.body[field];
+        }
+      });
+    }
+
+    const employeeUpdatedRequest = await serviceRequest.save();
+    await employeeUpdatedRequest.populate([
+      { path: "raisedBy", select: "name email role" },
+      { path: "assignedTo", select: "name email role" },
+    ]);
+
+    return res.status(200).json({
+      success: true,
+      message: "Service request updated successfully.",
+      data: employeeUpdatedRequest,
+    });
+  }
+
+  if (status && !forceStatus && !isValidStatusTransition(serviceRequest.status, status)) {
     throw createHttpError(
       400,
       `Invalid status transition. Move requests in order: ${statusOrder.join(" -> ")}.`
@@ -94,11 +146,27 @@ const updateRequest = asyncHandler(async (req, res) => {
     serviceRequest.status = status;
   }
 
-  if (typeof assignedTo === "string") {
-    serviceRequest.assignedTo = assignedTo.trim() || "Unassigned";
+  if (Object.prototype.hasOwnProperty.call(req.body, "assignedTo")) {
+    if (assignedTo === null || assignedTo === "") {
+      serviceRequest.assignedTo = null;
+    } else if (typeof assignedTo === "string" && mongoose.Types.ObjectId.isValid(assignedTo)) {
+      const assignedUser = await User.findById(assignedTo);
+
+      if (!assignedUser) {
+        throw createHttpError(404, "Assigned user not found.");
+      }
+
+      serviceRequest.assignedTo = assignedUser._id;
+    } else {
+      throw createHttpError(400, "Assigned user must be a valid user ID.");
+    }
   }
 
   const updatedRequest = await serviceRequest.save();
+  await updatedRequest.populate([
+    { path: "raisedBy", select: "name email role" },
+    { path: "assignedTo", select: "name email role" },
+  ]);
 
   res.status(200).json({
     success: true,

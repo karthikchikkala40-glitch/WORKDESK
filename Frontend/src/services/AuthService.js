@@ -1,6 +1,6 @@
 import axios from "axios";
-
-const AUTH_BASE_URL = import.meta.env.VITE_AUTH_BASE_URL || "http://localhost:8080/api/v1/auth";
+const AUTH_BASE_URL =
+  "https://workdesk-backend-78a9.onrender.com/api/v1/auth";
 const TOKEN_KEY = "workdesk_token";
 const USER_KEY = "workdesk_user";
 
